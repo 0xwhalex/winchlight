@@ -1,0 +1,10 @@
+/* WINCHLIGHT page chrome — the game itself is the canvas. */
+html, body { margin: 0; padding: 0; background: #060d1a; color: #dcecfb;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#wrap { max-width: 1280px; margin: 0 auto; padding: 10px; box-sizing: border-box; }
+#game { width: 100%; height: auto; display: block; border-radius: 10px;
+  box-shadow: 0 12px 44px rgba(0,0,0,0.65); background: #0a1626; }
+#help { font-size: 14.5px; line-height: 1.55; color: #a9c4e2; margin: 12px 4px; }
+#help strong { color: #ffd98a; letter-spacing: 0.06em; }
+kbd { background: #16263e; border: 1px solid #33507c; border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 5px; font-family: inherit; font-size: 12.5px; color: #eaf3fd; }
