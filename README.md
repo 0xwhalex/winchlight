@@ -1,8 +1,8 @@
 # WINCHLIGHT — hold the hover, lift the climber
 
-![make.fun](https://make.fun/badge/best-flight-game-20261220-1200.svg)
-![rank](https://make.fun/badge/best-flight-game-20261220-1200/0xwhalex/winchlight/rank.svg)
-![reward](https://make.fun/badge/best-flight-game-20261220-1200/0xwhalex/winchlight/reward.svg)
+[![make.fun](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261220-1200/0xwhalex/winchlight/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261220-1200/0xwhalex/winchlight/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200)
 
 **14 rescues · 28 peaks · 24 refits · 30 feats · 4 helicopters · 3 storms**
 

@@ -4,3 +4,7 @@ out/
 out2/
 STATE.md
 prompt-scheduled.txt
+transcripts*.tar.gz
+*.log
+muse-usage*.jsonl
+check*.log
