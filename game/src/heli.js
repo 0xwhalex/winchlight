@@ -130,28 +130,92 @@ export function roundRect(c, x, y, w, h, r) {
   c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
 
-// Dangling rescuer on the cable: harness figure + stretcher, swinging.
+// Rescuer on the cable, human scale against the heli: helmet + headlamp,
+// harness with the strop clipped to the chest carabiner, one hand up on the
+// strop, the other on the stretcher tag line, legs braced against the swing.
+// Stretcher hangs level below: patient under a strapped blanket, head out.
 export function drawRescuer(c, x, y, s, t = 0, stretcher = true) {
-  c.save(); c.translate(x, y); c.scale(s, s); c.rotate(Math.sin(t * 1.7) * 0.08);
-  c.strokeStyle = '#1d2126'; c.lineWidth = 3; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(0, -34); c.lineTo(0, -16); c.stroke(); // strop
-  // body in orange suit
-  c.fillStyle = '#e86a17';
-  c.beginPath(); c.ellipse(0, 2, 8, 15, 0.12, 0, 7); c.fill();
-  c.fillStyle = '#f4c99b'; c.beginPath(); c.arc(1, -15, 6, 0, 7); c.fill(); // head
-  c.fillStyle = '#f2e7d5'; c.beginPath(); c.arc(1, -17, 6.4, Math.PI, 7); c.fill(); // helmet
-  c.strokeStyle = '#c6530f'; c.lineWidth = 4.6;
-  c.beginPath(); c.moveTo(-3, -8); c.lineTo(-13, 4); c.moveTo(4, -8); c.lineTo(13, -2); c.stroke(); // arms
-  c.strokeStyle = '#8c3d0c'; c.lineWidth = 5;
-  c.beginPath(); c.moveTo(-3, 14); c.lineTo(-7, 30); c.moveTo(4, 14); c.lineTo(9, 29); c.stroke(); // legs
-  c.fillStyle = '#22262c'; c.fillRect(-11, 29, 8, 4); c.fillRect(6, 28, 8, 4); // boots
+  c.save(); c.translate(x, y); c.scale(s, s); c.rotate(Math.sin(t * 1.7) * 0.07);
+  c.lineCap = 'round';
+  // medkit pack behind the shoulders
+  c.fillStyle = '#8c2f24'; roundRect(c, -11, -12, 8, 15, 2.5); c.fill();
+  c.fillStyle = '#f2e7d5'; c.fillRect(-9.5, -6.5, 5, 1.8); c.fillRect(-8.4, -8.1, 1.8, 5);
+  // legs braced: knees bent, boots apart, dark suit trousers + gaiters
+  c.strokeStyle = '#7a3808'; c.lineWidth = 4.6;
+  c.beginPath(); c.moveTo(-2.5, 9); c.lineTo(-8, 17); c.lineTo(-9.5, 27); c.stroke();
+  c.beginPath(); c.moveTo(3, 9); c.lineTo(8.5, 16); c.lineTo(7, 26); c.stroke();
+  c.strokeStyle = '#e8e2d4'; c.lineWidth = 1.6; // reflective leg bands
+  c.beginPath(); c.moveTo(-10.6, 23.5); c.lineTo(-7.2, 24.6); c.moveTo(5.4, 22.6); c.lineTo(8.8, 23.4); c.stroke();
+  c.fillStyle = '#1c2026'; // boots
+  c.beginPath(); c.moveTo(-13, 27); c.lineTo(-5.5, 27); c.lineTo(-5, 31); c.lineTo(-13.5, 31); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(3.5, 26); c.lineTo(11, 26); c.lineTo(11.5, 30); c.lineTo(3, 30); c.closePath(); c.fill();
+  // torso: tapered orange suit with shading, reflective band, harness straps
+  const suit = c.createLinearGradient(-7, -14, 8, 12);
+  suit.addColorStop(0, '#f07d24'); suit.addColorStop(0.55, '#e06514'); suit.addColorStop(1, '#b34c0c');
+  c.fillStyle = suit;
+  c.beginPath(); c.moveTo(-6.5, -13); c.quadraticCurveTo(0, -16, 6.5, -13);
+  c.lineTo(5.5, 10); c.quadraticCurveTo(0, 13, -5.5, 10); c.closePath(); c.fill();
+  c.fillStyle = '#f4ead2'; c.fillRect(-6, 1.5, 12, 2.4); // reflective band
+  c.strokeStyle = '#1d2126'; c.lineWidth = 2.1; // harness X + waist belt
+  c.beginPath(); c.moveTo(-5, -12); c.lineTo(4.5, 6); c.moveTo(5, -12); c.lineTo(-4.5, 6); c.stroke();
+  c.fillStyle = '#1d2126'; c.fillRect(-5.8, 6.5, 11.6, 3);
+  c.strokeStyle = '#c8d2de'; c.lineWidth = 1.7; // chest carabiner
+  c.beginPath(); c.ellipse(0, -6.5, 2.4, 3.6, 0, 0, 7); c.stroke();
+  // arms: left hand up gripping the strop, right hand down on the tag line
+  c.strokeStyle = '#d95f10'; c.lineWidth = 4.4;
+  c.beginPath(); c.moveTo(-5.5, -10); c.lineTo(-10, -17); c.lineTo(-3.5, -25); c.stroke();
+  c.beginPath(); c.moveTo(5.5, -10); c.lineTo(12, -3); c.lineTo(16, 6); c.stroke();
+  c.fillStyle = '#26324a'; // gloves
+  c.beginPath(); c.arc(-3.2, -26, 2.9, 0, 7); c.fill();
+  c.beginPath(); c.arc(16.5, 7.5, 2.9, 0, 7); c.fill();
+  // head: face, helmet shell + stripe, goggles pushed up, headlamp
+  c.fillStyle = '#eec39a'; c.beginPath(); c.arc(0.5, -19.5, 4.9, 0, 7); c.fill();
+  c.fillStyle = '#f6f0e2';
+  c.beginPath(); c.arc(0.5, -21, 5.6, Math.PI * 0.95, Math.PI * 2.05); c.lineTo(6, -19); c.lineTo(-5, -19); c.closePath(); c.fill();
+  c.fillStyle = '#c0392b'; c.fillRect(-0.9, -26.6, 2.8, 5.4); // helmet stripe
+  c.strokeStyle = '#39414b'; c.lineWidth = 1.8; // goggle strap
+  c.beginPath(); c.moveTo(-5, -21.5); c.quadraticCurveTo(0.5, -24.5, 6, -21.5); c.stroke();
+  c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(5.2, -22.5, 1.9, 0, 7); c.fill(); // headlamp
+  const lampGlow = c.createRadialGradient(5.2, -22.5, 1, 5.2, -22.5, 13);
+  lampGlow.addColorStop(0, 'rgba(255,243,196,0.55)'); lampGlow.addColorStop(1, 'rgba(255,243,196,0)');
+  c.fillStyle = lampGlow; c.beginPath(); c.arc(5.2, -22.5, 13, 0, 7); c.fill();
+  // strop: cable clip down to the chest carabiner, with a hook block
+  c.strokeStyle = '#14181e'; c.lineWidth = 2.6;
+  c.beginPath(); c.moveTo(0, -36); c.lineTo(0, -10); c.stroke();
+  c.fillStyle = '#454c55'; roundRect(c, -3, -38, 6, 7, 1.6); c.fill(); // hook block
+  c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(0, -34.5, 1.7, 0, 7); c.fill();
   if (stretcher) {
-    c.save(); c.translate(4, 38); c.rotate(-0.06);
-    c.fillStyle = '#d8dee6'; roundRect(c, -34, -5, 68, 10, 5); c.fill();
-    c.fillStyle = '#b8433a'; roundRect(c, -30, -8, 52, 7, 3); c.fill(); // blanket
-    c.fillStyle = '#e8b98d'; c.beginPath(); c.arc(26, -6, 5, 0, 7); c.fill(); // patient head
-    c.strokeStyle = '#39414b'; c.lineWidth = 2;
-    for (const sx of [-20, 0, 18]) { c.beginPath(); c.moveTo(sx, -9); c.lineTo(sx, 5); c.stroke(); }
+    // tag line from the rescuer's right hand to the stretcher nose
+    c.strokeStyle = 'rgba(240,248,255,0.85)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(16.5, 7.5); c.lineTo(38, 33); c.stroke();
+    // bridle lines from harness waist to both stretcher ends
+    c.strokeStyle = 'rgba(20,24,30,0.8)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(0, 8); c.lineTo(-32, 34); c.moveTo(0, 8); c.lineTo(36, 34); c.stroke();
+    c.save(); c.translate(2, 39); c.rotate(-0.025); // level, slight nose-up
+    // shell + side rails + skids
+    c.fillStyle = '#c6530f'; roundRect(c, -40, -2, 80, 7, 3.5); c.fill();
+    c.strokeStyle = '#8c949e'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-40, -3); c.lineTo(40, -3); c.stroke();
+    c.strokeStyle = '#5d666f'; c.lineWidth = 1.7;
+    c.beginPath(); c.moveTo(-34, 7); c.lineTo(34, 7); c.stroke();
+    // patient under a quilted blanket: body mound, straps, head with hood
+    const blank = c.createLinearGradient(-34, -13, 30, 0);
+    blank.addColorStop(0, '#a83a34'); blank.addColorStop(0.6, '#8c2f2c'); blank.addColorStop(1, '#6e2426');
+    c.fillStyle = blank;
+    c.beginPath(); c.moveTo(-36, -2); c.quadraticCurveTo(-30, -11, -14, -12);
+    c.quadraticCurveTo(6, -14, 20, -10); c.quadraticCurveTo(30, -7, 31, -2); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(60,16,18,0.55)'; c.lineWidth = 1.3; // quilt seams
+    for (const qx of [-24, -12, 0, 12]) {
+      c.beginPath(); c.moveTo(qx, -12.5); c.quadraticCurveTo(qx + 2, -7, qx, -2); c.stroke();
+    }
+    c.fillStyle = '#e8b98d'; c.beginPath(); c.arc(34.5, -7.5, 4.6, 0, 7); c.fill(); // head
+    c.strokeStyle = '#7a4a3a'; c.lineWidth = 2.6; // hood rim
+    c.beginPath(); c.arc(34.5, -8, 5.1, Math.PI * 0.7, Math.PI * 2.1); c.stroke();
+    c.fillStyle = '#2c4a6e'; roundRect(c, 28, -13, 7, 5, 2); c.fill(); // pillow block
+    c.strokeStyle = '#22262c'; c.lineWidth = 2.4; // securing straps over blanket
+    for (const sx of [-26, -4, 18]) { c.beginPath(); c.moveTo(sx, -13); c.lineTo(sx + 1, 5); c.stroke(); }
+    c.fillStyle = '#c8d2de';
+    for (const sx of [-26, -4, 18]) c.fillRect(sx - 1.6, -4.5, 4.2, 3); // buckles
     c.restore();
   }
   c.restore();

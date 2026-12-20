@@ -1,7 +1,7 @@
 // WINCHLIGHT render — chase/cover scene, lit cockpit, dawn hospital pad, HUD.
 // The cover is ONE moment: big heli holding a hover, searchlight cone through
 // blowing snow, winch cable + rescuer swinging to a climber in a target ring.
-import { sky, ridgeLayer, knifeRidge, glacier, snowStreaks, searchlight, climberCamp } from './art.js';
+import { sky, ridgeLayer, knifeRidge, glacier, snowStreaks, searchlight, climberCamp, cloudWrap, softEllipse } from './art.js';
 import { drawHeli, drawRescuer, roundRect } from './heli.js';
 import { STORMS } from './data.js';
 import { lamps, hoverQuality } from './engine.js';
@@ -78,11 +78,9 @@ export function drawChase(c, s, t) {
   c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(tipX, tipY - 36); c.stroke();
   c.strokeStyle = 'rgba(120,160,205,0.6)'; c.lineWidth = 1;
   c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(tipX, tipY - 36); c.stroke();
-  drawRescuer(c, tipX, tipY, 1.34, t, true);
+  drawRescuer(c, tipX, tipY, 1.16, t, true); // human scale against the heli
   // rotor wash snow under heli
-  const wash = c.createRadialGradient(hx, hy + 128, 8, hx, hy + 128, 210);
-  wash.addColorStop(0, 'rgba(235,246,255,0.30)'); wash.addColorStop(1, 'rgba(235,246,255,0)');
-  c.fillStyle = wash; c.beginPath(); c.ellipse(hx, hy + 128, 215, 40, 0, 0, 7); c.fill();
+  softEllipse(c, hx, hy + 128, 215, 40, [[0, 'rgba(235,246,255,0.30)'], [1, 'rgba(235,246,255,0)']]);
   drawHeli(c, hx, hy, 1.06, { bank: -4 + Math.sin(t * 0.9) * 1.6, t });
   snowStreaks(c, W, H, t, 1, 1);
   titleBlock(c);
@@ -121,16 +119,46 @@ export function drawCockpit(c, s, t) {
   const storm = STORMS[s.rescue.storm];
   sky(c, W, H, storm.dawn, t);
   ridgeLayer(c, W, H, 320, 200, 17, false, storm.dawn);
+  ridgeLayer(c, W, H, 368, 128, 23, true, storm.dawn);
+  // cloud bank drifting across the upper windshield + one wrapping the slopes
+  cloudWrap(c, W, 108, 71, storm.dawn, 1.5);
+  cloudWrap(c, W, 196, 83, storm.dawn, 1.1);
   const peakX = 856, peakY = 238;
   knifeRidge(c, W, H, peakX, peakY, storm.dawn);
+  // distant basecamp in the valley left of the peak: tents, warm lights, mast
+  c.save(); c.translate(352, 292);
+  softEllipse(c, 0, -6, 96, 34, [[0, 'rgba(255,196,110,0.30)'], [1, 'rgba(255,196,110,0)']]);
+  c.fillStyle = '#3d5982'; // snow shelf the camp sits on
+  c.beginPath(); c.ellipse(0, 6, 88, 13, 0, 0, 7); c.fill();
+  for (const [tx, ts, col] of [[-58, 1, '#c6530f'], [-24, 1.25, '#a83a2e'], [14, 1.05, '#c6530f'], [46, 0.85, '#8c5a24']]) {
+    c.fillStyle = col;
+    c.beginPath(); c.moveTo(tx - 15 * ts, 4); c.quadraticCurveTo(tx, -17 * ts, tx + 15 * ts, 4); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,220,150,0.95)'; // lit tent door
+    c.beginPath(); c.moveTo(tx - 4 * ts, 4); c.quadraticCurveTo(tx, -9 * ts, tx + 4 * ts, 4); c.closePath(); c.fill();
+  }
+  c.strokeStyle = '#9db9dc'; c.lineWidth = 1.6; // antenna mast + beacon
+  c.beginPath(); c.moveTo(70, 4); c.lineTo(70, -34); c.moveTo(62, -26); c.lineTo(78, -26); c.stroke();
+  c.fillStyle = (t % 1.4) < 0.7 ? '#ff5544' : '#8c2f24';
+  c.beginPath(); c.arc(70, -36, 2.6, 0, 7); c.fill();
+  for (let i = 0; i < 12; i++) { // string of camp lights
+    const lx = -72 + i * 13, ly = -12 + Math.sin(i * 1.1) * 3;
+    c.fillStyle = 'rgba(255,205,130,0.95)'; c.beginPath(); c.arc(lx, ly, 1.9, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,190,100,0.25)'; c.beginPath(); c.arc(lx, ly, 5.5, 0, 7); c.fill();
+  }
+  c.restore();
+  // searchlight spill: broad warm scatter on the snow around the ring
+  softEllipse(c, peakX, peakY + 22, 245, 62, [[0, 'rgba(255,240,195,0.34)'],
+    [0.6, 'rgba(255,236,185,0.14)'], [1, 'rgba(255,236,185,0)']]);
   searchlight(c, 640, 262, peakX - 4, peakY + 2, t);
   climberCamp(c, peakX - 4, peakY - 2, t, 1.0);
   // cable dropping through the windshield view
   const tipX = 700 + Math.sin(s.swing + 0.3) * 120;
   c.strokeStyle = 'rgba(240,248,255,0.95)'; c.lineWidth = 2.6;
   c.beginPath(); c.moveTo(648, 196); c.lineTo(tipX, 252); c.stroke();
-  drawRescuer(c, tipX, 282, 0.92, t, true);
-  snowStreaks(c, W, H, t, 0.85, 1);
+  drawRescuer(c, tipX, 282, 0.80, t, true);
+  // snow in two depth layers: far fine streaks, near fast ones
+  snowStreaks(c, W, H, t * 0.7, 0.55, 0.8);
+  snowStreaks(c, W, H, t, 0.9, 1.25);
   // windshield frame + pillars
   c.fillStyle = '#131a24';
   c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, 54); c.quadraticCurveTo(W / 2, 6, 0, 54); c.closePath(); c.fill();
@@ -176,17 +204,93 @@ export function drawPad(c, s, t) {
   sky(c, W, H, 1, t);
   ridgeLayer(c, W, H, 330, 210, 37, false, 1);
   ridgeLayer(c, W, H, 382, 130, 43, true, 1);
-  // hospital building with lit windows + cross
-  c.fillStyle = '#3a3f58'; c.fillRect(872, 196, 300, 196);
-  c.fillStyle = '#2c3049'; c.fillRect(862, 182, 320, 18);
-  c.fillStyle = '#f2f5fa'; c.fillRect(996, 214, 52, 16); c.fillRect(1014, 196, 16, 52);
-  c.fillStyle = '#c0392b'; c.fillRect(1000, 218, 44, 8); c.fillRect(1018, 200, 8, 44);
-  for (let r = 0; r < 4; r++) for (let col = 0; col < 7; col++) {
-    c.fillStyle = (r * 7 + col) % 3 ? 'rgba(255,205,130,0.95)' : 'rgba(120,150,190,0.8)';
-    c.fillRect(892 + col * 38, 262 + r * 30, 24, 18);
-  }
+  // hospital: shaded side wall, parapet roof with snow, antenna, cross sign,
+  // varied windows (lit / dark / curtained), entrance canopy, ambulance bay
+  c.fillStyle = '#2e324c'; // side wall (depth)
+  c.beginPath(); c.moveTo(1172, 196); c.lineTo(1204, 214); c.lineTo(1204, 392); c.lineTo(1172, 392); c.closePath(); c.fill();
+  const wall = c.createLinearGradient(872, 196, 1172, 392);
+  wall.addColorStop(0, '#454b68'); wall.addColorStop(0.6, '#3a3f58'); wall.addColorStop(1, '#30354e');
+  c.fillStyle = wall; c.fillRect(872, 196, 300, 196);
+  c.strokeStyle = 'rgba(16,20,36,0.45)'; c.lineWidth = 2; // floor slab lines
+  for (const fy of [256, 286, 316, 346]) { c.beginPath(); c.moveTo(872, fy); c.lineTo(1172, fy); c.stroke(); }
+  c.fillStyle = '#262b42'; c.fillRect(862, 180, 322, 18); // parapet
+  c.fillStyle = '#3d4260'; c.fillRect(862, 180, 322, 5);
+  c.fillStyle = '#f6e9dc'; c.fillRect(862, 176, 322, 5); // snow on the parapet
+  c.fillStyle = '#2c3049'; c.fillRect(902, 158, 44, 20); c.fillRect(1096, 164, 34, 14); // roof plant
+  c.fillStyle = '#f6e9dc'; c.fillRect(902, 155, 44, 4); c.fillRect(1096, 161, 34, 4);
+  c.strokeStyle = '#c8d2de'; c.lineWidth = 2.2; // antenna + beacon
+  c.beginPath(); c.moveTo(1152, 178); c.lineTo(1152, 128); c.moveTo(1138, 142); c.lineTo(1166, 142);
+  c.moveTo(1142, 154); c.lineTo(1162, 154); c.stroke();
+  c.fillStyle = (t % 1.4) < 0.7 ? '#ff5544' : '#8c2f24';
+  c.beginPath(); c.arc(1152, 125, 3.2, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,90,70,0.28)'; c.beginPath(); c.arc(1152, 125, 10, 0, 7); c.fill();
+  // cross sign on a lit backing panel
+  c.fillStyle = 'rgba(242,245,250,0.96)'; roundRect(c, 1002, 202, 44, 44, 6); c.fill();
+  c.fillStyle = '#c0392b'; c.fillRect(1009, 219, 30, 10); c.fillRect(1019, 209, 10, 30);
   c.fillStyle = '#eaf3fd'; c.font = 'bold 17px system-ui, sans-serif'; c.textAlign = 'left';
-  c.fillText('ST. ANSELM', 892, 258);
+  c.fillText('ST. ANSELM', 892, 232);
+  c.fillStyle = '#ffd98a'; c.font = 'bold 11px system-ui, sans-serif';
+  c.fillText('RESCUE WARD', 892, 248);
+  // windows with variation: warm lit, cool lit, dark, curtained, blinds
+  for (let r = 0; r < 4; r++) for (let col = 0; col < 7; col++) {
+    const wx = 892 + col * 38, wy = 262 + r * 30, kind = (r * 11 + col * 5 + 3) % 6;
+    c.fillStyle = '#20263c'; c.fillRect(wx - 2, wy - 2, 28, 22); // frame
+    c.fillStyle = kind === 0 ? '#232c44' : kind === 1 ? 'rgba(150,190,225,0.9)'
+      : kind === 2 ? 'rgba(255,190,110,0.95)' : 'rgba(255,214,150,0.95)';
+    c.fillRect(wx, wy, 24, 18);
+    if (kind === 3) { c.fillStyle = 'rgba(240,232,216,0.92)'; c.fillRect(wx, wy, 24, 8); } // curtain top
+    if (kind === 4) { c.fillStyle = 'rgba(90,70,50,0.55)'; for (let b = 0; b < 4; b++) c.fillRect(wx, wy + 2 + b * 4, 24, 1.8); } // blinds
+    if (kind === 5) { c.fillStyle = 'rgba(70,50,40,0.8)'; c.fillRect(wx + 15, wy + 6, 5, 12); } // figure silhouette
+    c.strokeStyle = 'rgba(24,30,48,0.8)'; c.lineWidth = 1.4; // mullion cross
+    c.beginPath(); c.moveTo(wx + 12, wy); c.lineTo(wx + 12, wy + 18); c.stroke();
+  }
+  // entrance: canopy on posts, lit double door, steps, path lights
+  c.fillStyle = '#1f2438'; c.fillRect(890, 348, 84, 44);
+  const doorGlow = c.createLinearGradient(896, 352, 968, 392);
+  doorGlow.addColorStop(0, '#ffe2ae'); doorGlow.addColorStop(1, '#f0b96e');
+  c.fillStyle = doorGlow; c.fillRect(914, 356, 36, 36);
+  c.strokeStyle = '#5d4a2c'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(932, 356); c.lineTo(932, 392); c.stroke();
+  c.fillStyle = '#39414b'; c.fillRect(908, 366, 3, 9); c.fillRect(953, 366, 3, 9); // handles
+  c.fillStyle = '#262b42'; c.fillRect(882, 340, 100, 9); // canopy slab
+  c.fillStyle = '#f6e9dc'; c.fillRect(882, 337, 100, 4); // snow on canopy
+  c.fillStyle = '#ffd98a'; c.font = 'bold 10.5px system-ui, sans-serif'; c.textAlign = 'center';
+  c.fillText('EMERGENCY', 932, 347);
+  c.strokeStyle = '#4a5068'; c.lineWidth = 3.4; // canopy posts
+  c.beginPath(); c.moveTo(890, 349); c.lineTo(890, 392); c.moveTo(974, 349); c.lineTo(974, 392); c.stroke();
+  c.fillStyle = '#565d78'; c.fillRect(900, 392, 64, 5); // step
+  for (const lx of [896, 968]) { // path lights
+    c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(lx, 386, 2.8, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,205,130,0.3)'; c.beginPath(); c.arc(lx, 386, 8, 0, 7); c.fill();
+  }
+  // parked ambulance in the bay: box body, cab, stripe, cross, light bar
+  c.save(); c.translate(1002, 392);
+  c.fillStyle = 'rgba(10,14,26,0.4)'; c.beginPath(); c.ellipse(78, 2, 86, 7, 0, 0, 7); c.fill();
+  const amb = c.createLinearGradient(0, -52, 0, 0);
+  amb.addColorStop(0, '#f4f1ea'); amb.addColorStop(1, '#cfc9bc');
+  c.fillStyle = amb; roundRect(c, 0, -52, 104, 44, 5); c.fill(); // box body
+  c.beginPath(); c.moveTo(104, -38); c.lineTo(128, -38); c.quadraticCurveTo(146, -36, 152, -20);
+  c.lineTo(154, -8); c.lineTo(104, -8); c.closePath(); c.fill(); // cab
+  c.fillStyle = '#31435e'; // cab glass
+  c.beginPath(); c.moveTo(110, -34); c.lineTo(127, -34); c.quadraticCurveTo(140, -32, 145, -21); c.lineTo(110, -21); c.closePath(); c.fill();
+  c.fillStyle = '#c0392b'; c.fillRect(0, -26, 154, 7); // rescue stripe
+  c.fillStyle = '#c0392b'; c.fillRect(38, -46, 22, 7); c.fillRect(45.5, -50.5, 7, 16); // cross
+  c.fillStyle = '#31435e'; c.fillRect(74, -46, 20, 13); // side window
+  c.strokeStyle = 'rgba(60,64,74,0.6)'; c.lineWidth = 1.6;
+  roundRect(c, 6, -50, 30, 40, 3); c.stroke(); // rear door seam
+  c.fillStyle = '#ffd98a'; c.fillRect(148, -17, 6, 5); // headlamp
+  const flash = (t % 0.9) < 0.45; // light bar, alternating red/blue
+  c.fillStyle = '#2c3049'; roundRect(c, 34, -58, 40, 7, 3); c.fill();
+  c.fillStyle = flash ? '#ff4438' : '#7a2018'; roundRect(c, 36, -57, 17, 5, 2); c.fill();
+  c.fillStyle = flash ? '#28418c' : '#4a7aff'; roundRect(c, 55, -57, 17, 5, 2); c.fill();
+  c.fillStyle = flash ? 'rgba(255,80,60,0.30)' : 'rgba(90,140,255,0.30)';
+  c.beginPath(); c.ellipse(54, -55, 42, 13, 0, 0, 7); c.fill();
+  for (const wx of [24, 122]) { // wheels + arches
+    c.fillStyle = '#3a3f4c'; c.beginPath(); c.arc(wx, -8, 13, Math.PI, 7); c.fill();
+    c.fillStyle = '#14181e'; c.beginPath(); c.arc(wx, -7, 10.5, 0, 7); c.fill();
+    c.fillStyle = '#9aa4ae'; c.beginPath(); c.arc(wx, -7, 4.6, 0, 7); c.fill();
+  }
+  c.restore();
   // pad apron + ring + H
   c.fillStyle = '#4a4f63'; c.beginPath();
   c.moveTo(60, H); c.lineTo(180, 392); c.lineTo(900, 392); c.lineTo(1020, H); c.closePath(); c.fill();
@@ -210,9 +314,7 @@ export function drawPad(c, s, t) {
   c.moveTo(830, 310); c.lineTo(846, 312); c.lineTo(830, 320); c.closePath(); c.fill();
   // heli settled on pad, shadow, rotor-wash snow, crew unloading stretcher
   c.fillStyle = 'rgba(10,14,26,0.45)'; c.beginPath(); c.ellipse(470, 436, 215, 24, 0, 0, 7); c.fill();
-  const wash = c.createRadialGradient(470, 430, 10, 470, 430, 300);
-  wash.addColorStop(0, 'rgba(255,244,225,0.28)'); wash.addColorStop(1, 'rgba(255,244,225,0)');
-  c.fillStyle = wash; c.beginPath(); c.ellipse(470, 430, 305, 42, 0, 0, 7); c.fill();
+  softEllipse(c, 470, 430, 305, 42, [[0, 'rgba(255,244,225,0.28)'], [1, 'rgba(255,244,225,0)']]);
   drawHeli(c, 470, 356, 0.94, { bank: 0, t });
   // stretcher team walking to the doors
   drawRescuer(c, 700, 404, 0.78, t, true);

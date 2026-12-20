@@ -36,11 +36,14 @@ export function drawChart(c, career, t = 0) {
     c.fillStyle = '#ffffff';
     c.beginPath(); c.moveTo(x - 9, y + 15); c.lineTo(x, y); c.lineTo(x + 10, y + 16);
     c.lineTo(x + 3, y + 11); c.lineTo(x - 3, y + 17); c.closePath(); c.fill();
-    if (i % 2 === 0 || p.alt > 3250) {
-      c.save(); c.translate(x, y - 8); c.rotate(-0.42);
-      c.fillStyle = 'rgba(220,236,252,0.92)'; c.font = 'bold 10.5px system-ui, sans-serif'; c.textAlign = 'left';
-      c.fillText(p.name, 0, 0); c.restore();
+    // facet seams + gully strokes so chart peaks are not flat triangles
+    c.strokeStyle = 'rgba(20,40,70,0.35)'; c.lineWidth = 1.3; c.lineCap = 'round';
+    for (const f of [-0.55, -0.25, 0.3, 0.6]) {
+      c.beginPath(); c.moveTo(x + f * w * 0.35, y + (YBASE - y) * 0.30);
+      c.lineTo(x + f * w, YBASE - 6); c.stroke();
     }
+    c.strokeStyle = 'rgba(235,246,255,0.5)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + w * 0.55, y + (YBASE - y) * 0.55); c.stroke();
   });
   // hospital pad + basecamp
   c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(px(0), YBASE + 4, 7, 0, 7); c.fill();
@@ -61,6 +64,24 @@ export function drawChart(c, career, t = 0) {
     c.beginPath(); c.arc(x, y - 6, 8.5, 0, 7); c.fill();
     c.fillStyle = '#14202f'; c.font = '900 10px system-ui, sans-serif'; c.textAlign = 'center';
     c.fillText(String(i + 1), x, y - 2.5);
+  });
+  // all 28 peak labels, drawn last over routes/pins with a dark halo so they
+  // stay readable; three staggered tiers + a leader tick keep neighbours apart
+  PEAKS.forEach((p, i) => {
+    const x = px(p.x), y = py(p.alt);
+    const tier = i % 3;
+    const lift = 14 + tier * 22 - (y < 200 ? tier * 7 : 0);
+    const flip = i >= 26; // last peaks: label runs up-left, clear of the panels
+    const lx = flip ? x + 4 : x + 9 - tier * 3, ly = y - lift;
+    c.strokeStyle = 'rgba(190,220,250,0.55)'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(x + 3, y - 7); c.lineTo(lx - 2, ly + 3); c.stroke();
+    c.save(); c.translate(lx, ly); c.rotate(-0.40);
+    c.font = 'bold 10.5px system-ui, sans-serif'; c.textAlign = flip ? 'right' : 'left';
+    c.strokeStyle = 'rgba(8,18,34,0.88)'; c.lineWidth = 3.4; c.lineJoin = 'round';
+    c.strokeText(p.name, 0, 0);
+    c.fillStyle = 'rgba(228,240,254,0.97)';
+    c.fillText(p.name, 0, 0);
+    c.restore();
   });
   // storm bands legend
   STORMS.forEach((st, i) => {
