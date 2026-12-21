@@ -56,33 +56,77 @@ export function countsStrip(c, text = '14 rescues  ·  28 peaks  ·  24 refits  
 }
 
 // Cover / chase scene. s = engine state; view fixes composition for screenshots.
+// v2 composition: ONE contact moment at thumbnail scale — the heli fills the
+// upper centre, banked nose-up against the gust; the cable is at the top of
+// its swing with the rescuer stretched out, hand almost on the climber's
+// outstretched hand inside the ring; searchlight cone pins the ring. No
+// subject hugs an edge and no dark void sits between the actors.
 export function drawChase(c, s, t) {
   const storm = STORMS[s.rescue.storm];
   sky(c, W, H, storm.dawn, t);
-  ridgeLayer(c, W, H, 300, 190, 11, false, storm.dawn);
-  ridgeLayer(c, W, H, 356, 150, 29, true, storm.dawn);
+  ridgeLayer(c, W, H, 308, 208, 11, false, storm.dawn);
+  ridgeLayer(c, W, H, 366, 160, 29, true, storm.dawn);
   glacier(c, W, H, storm.dawn);
-  const peakX = 972, peakY = 302;
-  knifeRidge(c, W, H, peakX, peakY, storm.dawn);
-  const hx = 428, hy = 196 + Math.sin(t * 1.3) * 4;
-  // searchlight first (behind heli, over terrain)
-  searchlight(c, hx + 74, hy + 44, peakX - 6, peakY + 4, t);
-  climberCamp(c, peakX - 4, peakY - 2, t, 1.28);
-  // winch cable + rescuer swinging toward the ring
-  const anchorX = hx + 34, anchorY = hy - 20;
-  const swingPx = Math.sin(s.swing + 0.34) * 215;
-  const tipX = anchorX + swingPx, tipY = anchorY + 196;
-  c.strokeStyle = 'rgba(90,140,200,0.55)'; c.lineWidth = 6;
-  c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(tipX, tipY - 36); c.stroke();
-  c.strokeStyle = 'rgba(245,250,255,0.98)'; c.lineWidth = 3;
-  c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(tipX, tipY - 36); c.stroke();
-  c.strokeStyle = 'rgba(120,160,205,0.6)'; c.lineWidth = 1;
-  c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(tipX, tipY - 36); c.stroke();
-  drawRescuer(c, tipX, tipY, 1.16, t, true); // human scale against the heli
-  // rotor wash snow under heli
-  softEllipse(c, hx, hy + 128, 215, 40, [[0, 'rgba(235,246,255,0.30)'], [1, 'rgba(235,246,255,0)']]);
-  drawHeli(c, hx, hy, 1.06, { bank: -4 + Math.sin(t * 0.9) * 1.6, t });
-  snowStreaks(c, W, H, t, 1, 1);
+  // foreground spur entering bottom-left: depth framing, fills the dark void
+  const spur = c.createLinearGradient(0, 340, 0, H);
+  spur.addColorStop(0, '#22385c'); spur.addColorStop(1, '#0c1a30');
+  c.fillStyle = spur;
+  c.beginPath(); c.moveTo(0, H); c.lineTo(0, 404); c.lineTo(96, 362); c.lineTo(168, 388);
+  c.lineTo(258, 352); c.lineTo(352, 410); c.lineTo(430, H); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(220,238,255,0.55)'; c.lineWidth = 2.6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, 404); c.lineTo(96, 362); c.lineTo(168, 388); c.lineTo(258, 352);
+  c.lineTo(352, 410); c.stroke();
+  c.fillStyle = '#a9c3e2'; // snow caps on the spur crests
+  for (const [sx, sy] of [[96, 362], [258, 352]]) {
+    c.beginPath(); c.moveTo(sx - 20, sy + 10); c.lineTo(sx, sy); c.lineTo(sx + 18, sy + 9);
+    c.lineTo(sx + 5, sy + 6); c.lineTo(sx - 6, sy + 11); c.closePath(); c.fill();
+  }
+  c.strokeStyle = 'rgba(8,16,30,0.4)'; c.lineWidth = 2; // rock hatch on the spur
+  for (let i = 0; i < 12; i++) {
+    const sx = 24 + i * 30, sy = 402 + (i % 3) * 16;
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 16, sy + 26); c.stroke();
+  }
+  const peakX = 905, peakY = 348;
+  knifeRidge(c, W, H, peakX, peakY, storm.dawn, 0.45);
+  const hx = 562, hy = 170 + Math.sin(t * 1.3) * 3;
+  // searchlight first (behind heli, over terrain): nose lamp -> target ring
+  searchlight(c, hx + 111, hy + 46, peakX - 6, peakY + 4, t, 1.3);
+  climberCamp(c, peakX - 4, peakY - 2, t, 1.66, true);
+  // warm glow where the two hands are about to meet + rescuer headlamp beam
+  softEllipse(c, 872, 304, 62, 40, [[0, 'rgba(255,226,160,0.30)'], [1, 'rgba(255,226,160,0)']]);
+  c.fillStyle = 'rgba(255,244,196,0.16)';
+  c.beginPath(); c.moveTo(832, 276); c.lineTo(928, 302); c.lineTo(922, 328); c.closePath(); c.fill();
+  // rotor wash: snow blasted sideways under the heli and off the ring
+  softEllipse(c, hx + 40, hy + 138, 310, 46, [[0, 'rgba(235,246,255,0.34)'], [1, 'rgba(235,246,255,0)']]);
+  softEllipse(c, peakX - 40, peakY + 36, 195, 30, [[0, 'rgba(235,246,255,0.30)'], [1, 'rgba(235,246,255,0)']]);
+  drawHeli(c, hx, hy, 1.44, { bank: -8 + Math.sin(t * 0.9) * 1.2, t });
+  // winch cable at the top of its swing, drawn over the fuselage from the
+  // hoist drum so the whole diagonal reads: rescuer stretched to the climber
+  const anchorX = hx + 78, anchorY = hy - 12;
+  const tipX = 830, tipY = 310;
+  const hookX = tipX, hookY = tipY - 57;
+  // hoist arm + drum proud of the door, so the cable origin reads at a glance
+  c.strokeStyle = '#23282f'; c.lineWidth = 7; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(hx + 34, hy - 34); c.lineTo(anchorX, anchorY); c.stroke();
+  c.fillStyle = '#454c55'; c.beginPath(); c.arc(anchorX, anchorY, 9, 0, 7); c.fill();
+  c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(anchorX, anchorY, 3.4, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(90,140,200,0.55)'; c.lineWidth = 7;
+  c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(hookX, hookY); c.stroke();
+  c.strokeStyle = 'rgba(245,250,255,0.98)'; c.lineWidth = 3.4;
+  c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(hookX, hookY); c.stroke();
+  drawRescuer(c, tipX, tipY, 1.58, t, true, true);
+  // gust streaks raking past the heli and down the cable line
+  c.save(); c.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const gx = 300 + ((i * 173 + Math.floor(t * 260)) % 760);
+    const gy = 96 + ((i * 67) % 230);
+    const gl = 34 + (i % 5) * 13;
+    c.strokeStyle = `rgba(230,244,255,${0.10 + (i % 4) * 0.05})`;
+    c.lineWidth = 1.6 + (i % 3);
+    c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + gl, gy + gl * 0.22); c.stroke();
+  }
+  c.restore();
+  snowStreaks(c, W, H, t, 1.35, 1.5);
   titleBlock(c);
   hud(c, s, { phase: `${s.rescue.name} — ${s.peak.name} · ${storm.name}` });
   countsStrip(c);

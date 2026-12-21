@@ -134,8 +134,10 @@ export function roundRect(c, x, y, w, h, r) {
 // harness with the strop clipped to the chest carabiner, one hand up on the
 // strop, the other on the stretcher tag line, legs braced against the swing.
 // Stretcher hangs level below: patient under a strapped blanket, head out.
-export function drawRescuer(c, x, y, s, t = 0, stretcher = true) {
-  c.save(); c.translate(x, y); c.scale(s, s); c.rotate(Math.sin(t * 1.7) * 0.07);
+export function drawRescuer(c, x, y, s, t = 0, stretcher = true, reach = false) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  // reach: lean into the swing toward the climber, near arm stretched out.
+  c.rotate(Math.sin(t * 1.7) * 0.07 + (reach ? 0.13 : 0));
   c.lineCap = 'round';
   // medkit pack behind the shoulders
   c.fillStyle = '#8c2f24'; roundRect(c, -11, -12, 8, 15, 2.5); c.fill();
@@ -162,12 +164,18 @@ export function drawRescuer(c, x, y, s, t = 0, stretcher = true) {
   c.strokeStyle = '#c8d2de'; c.lineWidth = 1.7; // chest carabiner
   c.beginPath(); c.ellipse(0, -6.5, 2.4, 3.6, 0, 0, 7); c.stroke();
   // arms: left hand up gripping the strop, right hand down on the tag line
+  // (reach: right arm stretched toward the climber's outstretched hand)
   c.strokeStyle = '#d95f10'; c.lineWidth = 4.4;
   c.beginPath(); c.moveTo(-5.5, -10); c.lineTo(-10, -17); c.lineTo(-3.5, -25); c.stroke();
-  c.beginPath(); c.moveTo(5.5, -10); c.lineTo(12, -3); c.lineTo(16, 6); c.stroke();
+  if (reach) {
+    c.beginPath(); c.moveTo(5.5, -10); c.lineTo(14, -13); c.lineTo(22, -15); c.stroke();
+  } else {
+    c.beginPath(); c.moveTo(5.5, -10); c.lineTo(12, -3); c.lineTo(16, 6); c.stroke();
+  }
   c.fillStyle = '#26324a'; // gloves
   c.beginPath(); c.arc(-3.2, -26, 2.9, 0, 7); c.fill();
-  c.beginPath(); c.arc(16.5, 7.5, 2.9, 0, 7); c.fill();
+  if (reach) { c.beginPath(); c.arc(22.5, -15, 2.9, 0, 7); c.fill(); }
+  else { c.beginPath(); c.arc(16.5, 7.5, 2.9, 0, 7); c.fill(); }
   // head: face, helmet shell + stripe, goggles pushed up, headlamp
   c.fillStyle = '#eec39a'; c.beginPath(); c.arc(0.5, -19.5, 4.9, 0, 7); c.fill();
   c.fillStyle = '#f6f0e2';
@@ -185,9 +193,11 @@ export function drawRescuer(c, x, y, s, t = 0, stretcher = true) {
   c.fillStyle = '#454c55'; roundRect(c, -3, -38, 6, 7, 1.6); c.fill(); // hook block
   c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(0, -34.5, 1.7, 0, 7); c.fill();
   if (stretcher) {
-    // tag line from the rescuer's right hand to the stretcher nose
+    // tag line to the stretcher nose (from the harness waist when reaching)
     c.strokeStyle = 'rgba(240,248,255,0.85)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(16.5, 7.5); c.lineTo(38, 33); c.stroke();
+    c.beginPath();
+    if (reach) { c.moveTo(4, 8); } else { c.moveTo(16.5, 7.5); }
+    c.lineTo(38, 33); c.stroke();
     // bridle lines from harness waist to both stretcher ends
     c.strokeStyle = 'rgba(20,24,30,0.8)'; c.lineWidth = 1.6;
     c.beginPath(); c.moveTo(0, 8); c.lineTo(-32, 34); c.moveTo(0, 8); c.lineTo(36, 34); c.stroke();

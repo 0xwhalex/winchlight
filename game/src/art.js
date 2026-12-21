@@ -209,9 +209,11 @@ export function ridgeLayer(c, W, H, baseY, amp, seed, near, dawn = 0) {
 }
 
 // Foreground knife ridge the climber is on: big snow arête, cornice, rock teeth.
-export function knifeRidge(c, W, H, peakX, peakY, dawn = 0) {
-  const snowHi = dawn > 0.5 ? '#ffe9d9' : '#e8f2fd';
-  const snowMid = dawn > 0.5 ? '#d9c4cf' : '#a9c4e2';
+export function knifeRidge(c, W, H, peakX, peakY, dawn = 0, dim = 1) {
+  // dim < 1 (cover): the lit face drops to a mid blue so the ridge reads as
+  // terrain under the searchlight, not a bright slab stealing the foreground.
+  const snowHi = dawn > 0.5 ? '#ffe9d9' : (dim < 1 ? '#8fabcc' : '#e8f2fd');
+  const snowMid = dawn > 0.5 ? '#d9c4cf' : (dim < 1 ? '#54749c' : '#a9c4e2');
   const rock = dawn > 0.5 ? '#4c4662' : '#1a2942';
   // shadow (left) face
   const g1 = c.createLinearGradient(peakX - 420, peakY, peakX, H);
@@ -222,7 +224,8 @@ export function knifeRidge(c, W, H, peakX, peakY, dawn = 0) {
   c.lineTo(peakX, peakY); c.lineTo(peakX, H); c.closePath(); c.fill();
   // lit (right) face
   const g2 = c.createLinearGradient(peakX, peakY, peakX + 340, H);
-  g2.addColorStop(0, snowHi); g2.addColorStop(0.55, snowMid); g2.addColorStop(1, '#46618c');
+  g2.addColorStop(0, snowHi); g2.addColorStop(0.55, snowMid);
+  g2.addColorStop(1, dim < 1 && dawn <= 0.5 ? '#2e4a6e' : '#46618c');
   c.fillStyle = g2;
   c.beginPath(); c.moveTo(peakX, peakY); c.quadraticCurveTo(peakX + 150, peakY + 60, peakX + 330, H);
   c.lineTo(peakX, H); c.closePath(); c.fill();
@@ -241,7 +244,7 @@ export function knifeRidge(c, W, H, peakX, peakY, dawn = 0) {
   for (let i = 0; i < 34; i++) {
     const yy = peakY + 20 + i * ((H - peakY - 26) / 34) + rng() * 5;
     const xx = peakX + 4 + rng() * 60, len = 90 + rng() * 190;
-    c.strokeStyle = i % 2 ? 'rgba(255,255,255,0.34)' : 'rgba(105,145,200,0.30)';
+    c.strokeStyle = i % 2 ? `rgba(255,255,255,${0.34 * dim})` : 'rgba(105,145,200,0.30)';
     c.lineWidth = 1.5 + rng() * 1.4; c.lineCap = 'round';
     c.beginPath(); c.moveTo(xx, yy);
     c.quadraticCurveTo(xx + len * 0.5, yy - 8 - rng() * 7, xx + len, yy + 3 + rng() * 8); c.stroke();
@@ -348,9 +351,9 @@ export function snowStreaks(c, W, H, t, density = 1, wind = 1) {
 }
 
 // God-ray searchlight cone from (x1,y1) to a pool of light at (x2,y2).
-export function searchlight(c, x1, y1, x2, y2, t = 0) {
+export function searchlight(c, x1, y1, x2, y2, t = 0, spreadMul = 1) {
   const ang = Math.atan2(y2 - y1, x2 - x1);
-  const spread = 0.145 + Math.sin(t * 2.2) * 0.008;
+  const spread = (0.145 + Math.sin(t * 2.2) * 0.008) * spreadMul;
   const len = Math.hypot(x2 - x1, y2 - y1) * 1.06;
   const g = c.createLinearGradient(x1, y1, x2, y2);
   g.addColorStop(0, 'rgba(255,244,196,0.62)'); g.addColorStop(0.55, 'rgba(255,238,180,0.30)');
@@ -369,7 +372,7 @@ export function searchlight(c, x1, y1, x2, y2, t = 0) {
   c.lineTo(x1 + Math.cos(ang + spread * 0.42) * len, y1 + Math.sin(ang + spread * 0.42) * len);
   c.closePath(); c.fill();
   // pool of light on the snow
-  softEllipse(c, x2, y2, 98, 30, [[0, 'rgba(255,246,205,0.85)'],
+  softEllipse(c, x2, y2, 98 * spreadMul, 30 * spreadMul, [[0, 'rgba(255,246,205,0.85)'],
     [0.6, 'rgba(255,238,180,0.35)'], [1, 'rgba(255,238,180,0)']]);
   // dust/snow motes inside the cone
   const rng = makeRng(55);
@@ -384,7 +387,7 @@ export function searchlight(c, x1, y1, x2, y2, t = 0) {
 }
 
 // Glowing target ring on the ridge + orange tent + waving climber + flare.
-export function climberCamp(c, x, y, t = 0, s = 1) {
+export function climberCamp(c, x, y, t = 0, s = 1, reach = false) {
   c.save(); c.translate(x, y); c.scale(s, s);
   // target ring
   const pulse = 1 + Math.sin(t * 3.4) * 0.05;
@@ -433,10 +436,17 @@ export function climberCamp(c, x, y, t = 0, s = 1) {
   c.fillStyle = '#1d2126'; c.fillRect(16.5, 4, 11.5, 3.4); // harness belt
   c.fillStyle = '#c8d2de'; c.fillRect(21, 4.4, 3, 2.6); // buckle
   c.strokeStyle = '#d63c2e'; c.lineWidth = 5; // waving sleeves
-  c.beginPath(); c.moveTo(17, -10); c.lineTo(8, -19); c.lineTo(9, -28 + wave * 7); c.stroke();
+  if (reach) {
+    // near arm stretched out toward the incoming rescuer, far arm still up:
+    // the contact moment, not just signalling.
+    c.beginPath(); c.moveTo(17, -10); c.lineTo(4, -15); c.lineTo(-9, -20); c.stroke();
+  } else {
+    c.beginPath(); c.moveTo(17, -10); c.lineTo(8, -19); c.lineTo(9, -28 + wave * 7); c.stroke();
+  }
   c.beginPath(); c.moveTo(28, -10); c.lineTo(36, -19); c.lineTo(37, -29 - wave * 7); c.stroke();
   c.fillStyle = '#26324a'; // mittens
-  c.beginPath(); c.arc(9, -29 + wave * 7, 3.2, 0, 7); c.fill();
+  if (reach) { c.beginPath(); c.arc(-10, -20, 3.2, 0, 7); c.fill(); }
+  else { c.beginPath(); c.arc(9, -29 + wave * 7, 3.2, 0, 7); c.fill(); }
   c.beginPath(); c.arc(37, -30 - wave * 7, 3.2, 0, 7); c.fill();
   c.fillStyle = '#f4c99b'; c.beginPath(); c.arc(22, -19, 5.6, 0, 7); c.fill(); // face
   c.strokeStyle = '#e8dcc8'; c.lineWidth = 3.4; // fur hood ring
